@@ -33,6 +33,7 @@ public static class DependencyInjection
         // Options.
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName));
+        services.Configure<AvatarOptions>(configuration.GetSection(AvatarOptions.SectionName));
 
         // Security.
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
@@ -46,6 +47,13 @@ public static class DependencyInjection
         if (!string.IsNullOrWhiteSpace(googleClientId))
             services.AddScoped<IExternalAuthProvider, GoogleAuthProvider>();
         services.AddScoped<IExternalAuthProviderResolver, ExternalAuthProviderResolver>();
+        services.AddSingleton<IAvatarImageProcessor, ImageSharpAvatarImageProcessor>();
+        services.AddSingleton<IAvatarUrlBuilder, AvatarUrlBuilder>();
+        var avatarBucket = configuration.GetSection(AvatarOptions.SectionName)["BucketName"];
+        if (string.IsNullOrWhiteSpace(avatarBucket))
+            services.AddSingleton<IAvatarStorage, FileSystemAvatarStorage>();
+        else
+            services.AddSingleton<IAvatarStorage, GoogleCloudAvatarStorage>();
 
         // Cross-cutting.
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();

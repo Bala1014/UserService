@@ -36,6 +36,8 @@ services:
       Jwt__Algorithm: HS256
       Jwt__SigningKey: "local-development-only-signing-key-change-me-32-bytes-minimum"
       CORS_ALLOWED_ORIGINS: "http://localhost:3000"
+      Avatar__PublicBaseUrl: "http://localhost:5002"
+      Avatar__LocalStoragePath: "/tmp/avatar-storage"
 
 volumes:
   user_pgdata:
