@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Racinglazing.User.Api.Common;
 using Racinglazing.User.Application.Contracts;
 using Racinglazing.User.Application.Features.Users;
 
