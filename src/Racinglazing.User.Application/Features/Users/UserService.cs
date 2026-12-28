@@ -4,6 +4,7 @@ using Racinglazing.User.Application.Abstractions.Services;
 using Racinglazing.User.Application.Common;
 using Racinglazing.User.Application.Contracts;
 using Racinglazing.User.Domain.Common;
+using DomainUser = Racinglazing.User.Domain.Entities.User;
 using Racinglazing.User.Domain.Entities;
 using System.Security;
 
@@ -137,14 +138,14 @@ public sealed class UserService(
         return found.ToDictionary(u => u.Id.ToString(), u => ContractMapper.ToRefDto(u, AvatarUrlFor(u)));
     }
 
-    private async Task<User> GetCurrentUserAsync(CancellationToken ct)
+    private async Task<DomainUser> GetCurrentUserAsync(CancellationToken ct)
     {
         var id = currentUser.RequireUserId();
         return await users.GetByIdWithRolesAsync(id, ct)
             ?? throw new NotFoundException("USER_NOT_FOUND", "The account could not be found.");
     }
 
-    private string AvatarUrlFor(User user) => user.AvatarUrl ?? avatarUrlBuilder.Build(user.Id, user.UpdatedAt);
+    private string AvatarUrlFor(DomainUser user) => user.AvatarUrl ?? avatarUrlBuilder.Build(user.Id, user.UpdatedAt);
 
     private static string BuildPatternSvg(string displayName, string style)
     {
