@@ -43,7 +43,12 @@ public sealed class MagickAvatarImageProcessor : IAvatarImageProcessor
                 throw new ValidationFailedException("INVALID_AVATAR", "The selected file is not a supported image.");
             if (image.Width < 32 || image.Height < 32)
                 throw new ValidationFailedException("INVALID_AVATAR", "Avatar images must be at least 32 by 32 pixels.");
-            image.ResizeToFill(512, 512);
+            // Fill the 512px square without distorting the source, then crop the
+            // overflow around its centre. Magick.NET's Resize(width, height)
+            // alone fits *inside* the box, so it can leave a non-square result.
+            image.Resize(new MagickGeometry(512, 512) { FillArea = true });
+            image.Crop(512, 512, Gravity.Center);
+            image.ResetPage();
             image.Format = MagickFormat.WebP;
             image.Quality = 85;
             return Task.FromResult(new ProcessedAvatar(image.ToByteArray(), "image/webp"));
