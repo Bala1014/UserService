@@ -47,7 +47,7 @@ public static class DependencyInjection
         if (!string.IsNullOrWhiteSpace(googleClientId))
             services.AddScoped<IExternalAuthProvider, GoogleAuthProvider>();
         services.AddScoped<IExternalAuthProviderResolver, ExternalAuthProviderResolver>();
-        services.AddSingleton<IAvatarImageProcessor, ImageSharpAvatarImageProcessor>();
+        services.AddSingleton<IAvatarImageProcessor, MagickAvatarImageProcessor>();
         services.AddSingleton<IAvatarUrlBuilder, AvatarUrlBuilder>();
         var avatarBucket = configuration.GetSection(AvatarOptions.SectionName)["BucketName"];
         if (string.IsNullOrWhiteSpace(avatarBucket))

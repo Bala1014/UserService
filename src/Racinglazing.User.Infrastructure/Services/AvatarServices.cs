@@ -1,10 +1,8 @@
 using Google.Cloud.Storage.V1;
+using ImageMagick;
 using Microsoft.Extensions.Options;
 using Racinglazing.User.Application.Abstractions.Services;
 using Racinglazing.User.Domain.Common;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
 
 namespace Racinglazing.User.Infrastructure.Services;
 
@@ -27,32 +25,31 @@ public sealed class AvatarUrlBuilder(IOptions<AvatarOptions> options) : IAvatarU
     }
 }
 
-public sealed class ImageSharpAvatarImageProcessor : IAvatarImageProcessor
+public sealed class MagickAvatarImageProcessor : IAvatarImageProcessor
 {
     private static readonly HashSet<string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "image/jpeg", "image/png", "image/webp", "image/gif"
     };
 
-    public async Task<ProcessedAvatar> ProcessAsync(Stream source, string? declaredContentType, CancellationToken ct = default)
+    public Task<ProcessedAvatar> ProcessAsync(Stream source, string? declaredContentType, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(declaredContentType) || !AllowedTypes.Contains(declaredContentType))
             throw new ValidationFailedException("INVALID_AVATAR", "Use a JPEG, PNG, WebP, or GIF image for your avatar.");
         try
         {
-            using var image = await Image.LoadAsync(source, ct);
+            using var image = new MagickImage(source);
+            if (image.Format is not (MagickFormat.Jpeg or MagickFormat.Png or MagickFormat.WebP or MagickFormat.Gif))
+                throw new ValidationFailedException("INVALID_AVATAR", "The selected file is not a supported image.");
             if (image.Width < 32 || image.Height < 32)
                 throw new ValidationFailedException("INVALID_AVATAR", "Avatar images must be at least 32 by 32 pixels.");
-            image.Mutate(context => context.Resize(new ResizeOptions
-            {
-                Size = new Size(512, 512), Mode = ResizeMode.Crop, Position = AnchorPositionMode.Center
-            }));
-            await using var output = new MemoryStream();
-            await image.SaveAsWebpAsync(output, new WebpEncoder { Quality = 85 }, ct);
-            return new ProcessedAvatar(output.ToArray(), "image/webp");
+            image.ResizeToFill(512, 512);
+            image.Format = MagickFormat.WebP;
+            image.Quality = 85;
+            return Task.FromResult(new ProcessedAvatar(image.ToByteArray(), "image/webp"));
         }
         catch (ValidationFailedException) { throw; }
-        catch (Exception exception) when (exception is UnknownImageFormatException or InvalidImageContentException)
+        catch (MagickException)
         {
             throw new ValidationFailedException("INVALID_AVATAR", "The selected file is not a valid image.");
         }
