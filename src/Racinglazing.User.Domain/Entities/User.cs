@@ -49,6 +49,9 @@ public sealed class User
 
     public string DisplayName { get; private set; } = null!;
     public string? AvatarUrl { get; private set; }
+    public string AvatarMode { get; private set; } = AvatarModes.Pattern;
+    public string AvatarStyle { get; private set; } = AvatarStyles.Checkered;
+    public string? AvatarStorageKey { get; private set; }
     public string? Bio { get; private set; }
 
     /// <summary>
@@ -128,6 +131,23 @@ public sealed class User
         Touch(now);
     }
 
+    public void SetUploadedAvatar(string publicUrl, string storageKey, DateTimeOffset now)
+    {
+        AvatarUrl = publicUrl;
+        AvatarMode = AvatarModes.Upload;
+        AvatarStorageKey = storageKey;
+        Touch(now);
+    }
+
+    public void SetPatternAvatar(string style, string publicUrl, DateTimeOffset now)
+    {
+        AvatarUrl = publicUrl;
+        AvatarMode = AvatarModes.Pattern;
+        AvatarStyle = style;
+        AvatarStorageKey = null;
+        Touch(now);
+    }
+
     public void MarkEmailVerified(DateTimeOffset now)
     {
         if (EmailVerified) return;
@@ -176,4 +196,19 @@ public sealed class User
     private void RotateSecurityStamp() => SecurityStamp = Guid.NewGuid().ToString("N");
 
     private static string Normalize(string value) => value.Trim().ToUpperInvariant();
+}
+
+public static class AvatarModes
+{
+    public const string Upload = "upload";
+    public const string Pattern = "pattern";
+}
+
+public static class AvatarStyles
+{
+    public const string Checkered = "checkered";
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Checkered, "apex", "grid", "speedline", "curb", "pitlane", "night-race", "finish-line"
+    };
 }

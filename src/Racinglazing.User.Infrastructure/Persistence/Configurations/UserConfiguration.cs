@@ -28,6 +28,9 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<DomainUser>
 
         builder.Property(u => u.DisplayName).IsRequired().HasMaxLength(80);
         builder.Property(u => u.AvatarUrl).HasMaxLength(2048);
+        builder.Property(u => u.AvatarMode).IsRequired().HasMaxLength(16).HasDefaultValue(AvatarModes.Pattern);
+        builder.Property(u => u.AvatarStyle).IsRequired().HasMaxLength(32).HasDefaultValue(AvatarStyles.Checkered);
+        builder.Property(u => u.AvatarStorageKey).HasMaxLength(512);
         builder.Property(u => u.Bio).HasMaxLength(1000);
 
         builder.Property(u => u.PasswordHash).HasMaxLength(512);

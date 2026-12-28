@@ -8,11 +8,16 @@ public sealed record UserDto(
     string Username,
     string DisplayName,
     string? AvatarUrl,
+    AvatarDto Avatar,
     string? Bio,
     IReadOnlyCollection<string> Roles,
     string Status,
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastLoginAt);
+
+public sealed record AvatarDto(string Mode, string Style);
+
+public sealed record SelectAvatarRequest(string Style);
 
 /// <summary>
 /// Lightweight public representation of a user, returned to the other services

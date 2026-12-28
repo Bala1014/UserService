@@ -72,6 +72,14 @@ See [`requests.http`](requests.http) for ready-to-run calls.
 Responses use the shared envelope: `{ "data": ... }` on success,
 `{ "error": { "code", "message" } }` on failure.
 
+## Avatar storage
+
+Set `Avatar__BucketName` to a private Google Cloud Storage bucket and grant the
+Cloud Run service account object read/write access. Set `Avatar__PublicBaseUrl`
+to the public UserService (or gateway) base URL; it is used in the `avatarUrl`
+returned to ForumService and the frontend. With no bucket configured, development
+uses `Avatar__LocalStoragePath` (default `avatar-storage`) for local files.
+
 ## The token contract (how the services integrate)
 
 Access tokens are JWTs with the claims the consumers already read:
